@@ -3453,6 +3453,7 @@ body.dark #workbook{--wb-warn:#e0b877}
           <option value="20" selected>20 questions</option>
           <option value="30">30 questions</option>
           <option value="40">40 questions (long)</option>
+          <option value="all">All questions (full)</option>
         </select>
       </label>
     </div>
@@ -3493,6 +3494,7 @@ body.dark #workbook{--wb-warn:#e0b877}
       <option value="10" selected>10 sentences</option>
       <option value="15">15 sentences</option>
       <option value="20">20 sentences</option>
+      <option value="all">All sentences</option>
     </select>
     <button class="btn primary" id="slNew">New quiz</button>
   </div>
@@ -7400,10 +7402,25 @@ const KANA={
     return {kind:"Grammar · particle",prompt:'Fill the blank:<br><span style="font-size:1.05rem">'+shown+'</span>',opts,say:full,itemId:id,itemType:'grammar',skill:'structure'};
   }
 
+  let _vSeen=new Set();   // vocab already tested, so consecutive tests don't repeat words until all are used
+  function _freshVocab(n){
+    let unseen=VOCAB.filter(p=>!_vSeen.has(p[0]));
+    if(unseen.length<n){ _vSeen=new Set(); unseen=VOCAB.slice(); }   // cycle once exhausted
+    const pick=shuffle(unseen.slice()).slice(0,n);
+    pick.forEach(p=>_vSeen.add(p[0]));
+    return pick;
+  }
   function buildExam(N){
+    if(N==='all'){
+      const qs=[];
+      shuffle(VOCAB.slice()).forEach(p=>qs.push(makeVocab(p)));
+      shuffle(TRANS.slice()).forEach(t=>qs.push(makeTrans(t)));
+      shuffle(PART.slice()).forEach(p=>qs.push(makePart(p)));
+      return shuffle(qs);
+    }
     const nV=Math.round(N*0.45), nT=Math.round(N*0.30), nP=N-nV-nT;
     const qs=[];
-    shuffle(VOCAB.slice()).slice(0,nV).forEach(p=>qs.push(makeVocab(p)));
+    _freshVocab(nV).forEach(p=>qs.push(makeVocab(p)));
     const tp=shuffle(TRANS.slice()); for(let i=0;i<nT;i++) qs.push(makeTrans(tp[i%tp.length]));
     const pp=shuffle(PART.slice()); for(let i=0;i<nP;i++) qs.push(makePart(pp[i%pp.length]));
     return shuffle(qs);
@@ -7465,7 +7482,8 @@ const KANA={
     window.scrollTo(0,0);
   }
 
-  function start(){ const N=parseInt(document.getElementById('testLen').value,10)||20;
+  function start(){ const raw=document.getElementById('testLen').value;
+    const N = raw==='all' ? 'all' : (parseInt(raw,10)||20);
     exam=buildExam(N); pos=0; score=0; missed=[];
     elStart.style.display='none'; elDone.style.display='none'; elRun.style.display=''; draw(); }
   beginBtn.onclick=start;
@@ -7515,14 +7533,27 @@ const KANA={
     const chosen=(strong.length>=n?strong:scored).slice(0, Math.max(n*2,6));
     return slShuffle(chosen).slice(0,n).map(x=>x.en);
   }
+  const slSeen={};   // scope -> Set of already-quizzed sentences, so "New quiz" doesn't repeat until the set is used up
   function makeSentListen(){
     const box=document.getElementById('slBox'); if(!box) return;
     const scope=(document.getElementById('slScope')||{}).value||'all';
-    const want=parseInt((document.getElementById('slLen')||{}).value||'10',10);
+    const lenRaw=(document.getElementById('slLen')||{}).value||'10';
+    const wantAll=(lenRaw==='all');
+    const want=wantAll?0:(parseInt(lenRaw,10)||10);
     const pool=slPool(scope);
     const globalPool=slPool('all');   // distractors can come from any lesson, so small sets still work
     if(!pool.length || globalPool.length<4){ box.innerHTML='<div class="hint">Not enough sentences in this set yet — try <b>All lessons</b>.</div>'; return; }
-    const picks=slShuffle(pool).slice(0, Math.min(want, pool.length));
+    let picks;
+    if(wantAll){
+      picks=slShuffle(pool);                       // every sentence in this set, once
+    } else {
+      let seen=slSeen[scope]||new Set();
+      let unseen=pool.filter(q=>!seen.has(q.en.toLowerCase().trim()));
+      if(unseen.length<Math.min(want,pool.length)){ seen=new Set(); unseen=pool.slice(); }  // cycle once exhausted
+      picks=slShuffle(unseen).slice(0, Math.min(want, pool.length));
+      picks.forEach(q=>seen.add(q.en.toLowerCase().trim()));
+      slSeen[scope]=seen;
+    }
     let answered=0, got=0; const total=picks.length;
     box.innerHTML='<div id="slScore" style="font-weight:700;margin-bottom:10px"></div>'+picks.map((q,i)=>{
       const distract=slDistractors(q, globalPool, 3);
@@ -14085,6 +14116,30 @@ const TRAVELPH=[
       ["Does anyone speak English?","Eigo ga hanaseru hito wa imasu ka?","えいごがはなせるひとはいますか？","you"],
       ["Please call an ambulance.","Kyuukyuusha wo yonde kudasai.","きゅうきゅうしゃをよんでください。","you"],
       ["Help!","Tasukete!","たすけて！","you"]
+    ]},
+    {title:"Hair salon — cut & colour (pale pink)", tip:"Checking in for your appointment and asking for a pale-pink dye. Careful: biyouin = hair salon, byouin = hospital! Blue = stylist · green = you.", items:[
+      ["I have a 2:00 appointment.","Ni-ji ni yoyaku ga arimasu.","にじによやくがあります。","you"],
+      ["What name is it under?","Onamae wa?","おなまえは？","staff"],
+      ["It's Gen. I have an appointment with Natsu.","Jen desu. Natsu-san to yoyaku shite imasu.","ジェンです。なつさんとよやくしています。","you"],
+      ["Listen for: yoyaku = reservation/appointment","","","hint"],
+      ["What are we doing today?","Kyou wa dou shimasu ka?","きょうはどうしますか？","staff"],
+      ["A cut and colour, please.","Katto to karaa onegaishimasu.","カットとカラーおねがいします。","you"],
+      ["I'd like to dye it pale pink.","Usui pinku ni shitai desu.","うすいピンクにしたいです。","you"],
+      ["Note: usui = pale/light · [colour] ni suru = make it that colour · buriichi = bleach","","","hint"],
+      ["To get pale pink, we'll need to bleach it first. Is that okay?","Usui pinku ni suru ni wa, saki ni buriichi ga hitsuyou desu. Daijoubu desu ka?","うすいピンクにするには、さきにブリーチがひつようです。だいじょうぶですか？","staff"],
+      ["Yes, that's fine.","Hai, daijoubu desu.","はい、だいじょうぶです。","you"],
+      ["Could you make it a bit more pastel / lighter?","Mou sukoshi usuku dekimasu ka?","もうすこしうすくできますか？","you"],
+      ["How much shall I cut?","Dono kurai kirimasu ka?","どのくらいきりますか？","staff"],
+      ["Just a little, please.","Sukoshi dake onegaishimasu.","すこしだけおねがいします。","you"],
+      ["Please don't cut it too short.","Mijikaku shisuginai de kudasai.","みじかくしすぎないでください。","you"],
+      ["Is the water temperature okay?","Oyu no atsusa wa daijoubu desu ka?","おゆのあつさはだいじょうぶですか？","staff"],
+      ["It's fine. / A little hot.","Daijoubu desu. / Chotto atsui desu.","だいじょうぶです。／ちょっとあついです。","you"],
+      ["Listen for: atsui = hot · samui/tsumetai = cold","","","hint"],
+      ["How's the colour?","Iro wa dou desu ka?","いろはどうですか？","staff"],
+      ["I love it! Thank you so much.","Totemo suki desu! Arigatou gozaimasu.","とてもすきです！ありがとうございます。","you"],
+      ["How long will the bleach and colour take?","Buriichi to karaa wa dono kurai kakarimasu ka?","ブリーチとカラーはどのくらいかかりますか？","you"],
+      ["How much is it?","Ikura desu ka?","いくらですか？","you"],
+      ["Can I pay by card?","Kaado de haraemasu ka?","カードではらえますか？","you"]
     ]}
   ]
 
