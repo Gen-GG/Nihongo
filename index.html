@@ -8216,16 +8216,25 @@ function refreshVoices(){
   }
 }
 if(window.speechSynthesis){ refreshVoices(); speechSynthesis.onvoiceschanged=refreshVoices; }
-// iOS Safari: voices load lazily and audio needs a first user gesture to "unlock".
-let speechPrimed=false;
+// iOS Safari: voices load lazily. Refresh them on the first taps (no silent "priming"
+// utterance any more — on newer iOS a zero-volume utterance can leave the engine muted).
 function primeSpeech(){
   if(!window.speechSynthesis) return;
-  if(!chosenVoice) refreshVoices();          // pick up voices that loaded late
-  if(speechPrimed) return; speechPrimed=true;
-  try{ const u=new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); }catch(e){}
+  if(!chosenVoice||!jaVoices.length) refreshVoices();
 }
 document.addEventListener('touchend',primeSpeech,{passive:true});
 document.addEventListener('click',primeSpeech,true);
+// Small on-screen notice when the device refuses to speak, so failures are never silent.
+function speechNotice(msg){
+  try{
+    let b=document.getElementById('speechNotice');
+    if(!b){ b=document.createElement('div'); b.id='speechNotice';
+      b.style.cssText='position:fixed;left:50%;bottom:18px;transform:translateX(-50%);max-width:88%;background:#222;color:#fff;padding:10px 14px;border-radius:12px;font-size:14px;z-index:99999;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.3)';
+      document.body.appendChild(b); }
+    b.textContent=msg; b.style.display='block';
+    clearTimeout(b._t); b._t=setTimeout(()=>{ b.style.display='none'; },4500);
+  }catch(e){}
+}
 // Some TTS voices misread word-internal は/へ/を as the particles wa/e/o.
 // Their katakana twins ハ/ヘ/ヲ are always read ha/he/wo, so swap them for audio only.
 function sayable(kana){
@@ -8237,45 +8246,55 @@ function sayable(kana){
 // The browser's speech engine (Chrome especially) pauses itself after a while and can
 // leave an utterance "stuck", which makes clicks silently stop working. This watchdog
 // keeps it awake and clears a frozen utterance so audio never dies mid-session.
-let _speakStartedAt=0, _speechWatch=null;
+let _speakStartedAt=0, _speechWatch=null, _activeUtterance=null;
+const _isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&(navigator.maxTouchPoints||0)>1);
 function startSpeechWatch(){
   if(_speechWatch||!window.speechSynthesis) return;
   _speechWatch=setInterval(()=>{
     const s=window.speechSynthesis; if(!s) return;
     try{
       if(s.speaking){
-        s.resume();                                                   // undo the engine's self-pause
+        if(!_isIOS) s.resume();                                                   // undo the engine's self-pause
         if(_speakStartedAt && Date.now()-_speakStartedAt>12000){ s.cancel(); _speakStartedAt=0; } // unstick a frozen utterance
       }
     }catch(e){}
   },3000);
 }
 function playSpeech(text,rate,pitch){
-  // Use the device's own Japanese voice (Kyoko on Mac) — the original cute, well-pronounced voice.
-  const s=window.speechSynthesis; if(!s) return;
+  // Use the device's own Japanese voice — standard Kyoko on iPhone whenever it is installed.
+  const s=window.speechSynthesis;
+  if(!s||typeof SpeechSynthesisUtterance==='undefined'){ speechNotice('This browser has no speech engine.'); return; }
   if(!chosenVoice||!jaVoices.length) refreshVoices();
-  try{ s.resume(); }catch(e){}   // in case a previous call left the engine paused
-  try{ s.cancel(); }catch(e){}   // stop anything currently playing or stuck in the queue
+  // Only clear the queue when something is actually playing — calling cancel()/resume()
+  // on an idle engine is what newer iOS versions dislike.
+  try{ if(s.speaking||s.pending) s.cancel(); }catch(e){}
   const u=new SpeechSynthesisUtterance(text);
   u.lang='ja-JP'; u.rate=rate||speakRate;
   let _p=pitch||speakPitch;
   // ふ (fu) and the geminate っ (small tsu, e.g. futta) render harsh/scratchy at high "cuteness" pitch —
   // ease the pitch down for words that contain them so they sound smoother.
   if(/[ふフっッ]/.test(text||'') && _p>1.12) _p=1.12;
-  u.pitch=_p;
-  // Re-resolve the voice by NAME each time — a cached voice object can go stale after the
-  // engine resets, and speaking with a stale voice fails silently.
-  let v=chosenVoice;
-  if(v && jaVoices.length){ v=jaVoices.find(x=>x.name===v.name)||jaVoices[0]; } else { v=jaVoices[0]; }
+  u.pitch=_p; u.volume=1;
+  // Re-resolve the voice by NAME from a fresh voice list — a cached voice object can go stale.
+  let fresh=[]; try{ fresh=s.getVoices().filter(x=>(x.lang||'').toLowerCase().startsWith('ja')); }catch(e){}
+  const pool=fresh.length?fresh:jaVoices;
+  let v=null;
+  if(chosenVoice) v=pool.find(x=>x.name===chosenVoice.name)||null;
+  if(!v) v=pool.find(x=>/kyoko/i.test(x.name)&&!/enhanced|premium|siri/i.test(x.name))||pool.find(x=>/kyoko/i.test(x.name))||pool[0]||null;
   if(v) u.voice=v;
+  _activeUtterance=u;   // keep a reference so the browser can't garbage-collect it mid-speech
   _speakStartedAt=Date.now();
-  u.onend=()=>{ _speakStartedAt=0; };
-  u.onerror=()=>{ _speakStartedAt=0; try{ s.resume(); }catch(e){} };
-  const _go=()=>{ try{ s.speak(u); s.resume(); }catch(e){} };
-  // iOS / WebKit (and some phones after an OS update) truncate or drop an utterance when
-  // speak() runs in the same tick as the cancel() above. A short gap on touch devices lets
-  // the engine reset first, which fixes words getting cut off — harmless on desktop.
-  if((navigator.maxTouchPoints||0)>0){ setTimeout(_go, 90); } else { _go(); }
+  let started=false;
+  u.onstart=()=>{ started=true; };
+  u.onend=()=>{ _speakStartedAt=0; if(_activeUtterance===u) _activeUtterance=null; };
+  u.onerror=(e)=>{ _speakStartedAt=0; if(_activeUtterance===u) _activeUtterance=null;
+    const why=(e&&e.error)||'unknown';
+    if(why!=='interrupted'&&why!=='canceled') speechNotice('Speech failed ('+why+'). Your iPhone blocked the voice.'); };
+  // Speak immediately, inside the tap itself — iOS only allows speech started directly by a tap.
+  try{ s.speak(u); }catch(e){ speechNotice('Speech failed: '+(e&&e.message||e)); return; }
+  if(!_isIOS){ try{ s.resume(); }catch(e){} }
+  setTimeout(()=>{ if(!started && _activeUtterance===u && !s.speaking)
+    speechNotice('No sound came out. Your iPhone\'s web speech is not responding — this also affects other websites.'); },2500);
   startSpeechWatch();
 }
 function speak(word){
@@ -14689,6 +14708,11 @@ const TRAVELPH=[
     if (!started) { started = true; show('lessons', 0); }
   });
 })();
+</script>
+<script>
+if('serviceWorker' in navigator && location.protocol==='https:'){
+  window.addEventListener('load',()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); });
+}
 </script>
 </body>
 </html>
