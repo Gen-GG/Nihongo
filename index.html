@@ -13996,6 +13996,16 @@ const TRAVELPH=[
       ["How much rice?","Gohan no ryou wa dou shimasu ka?","ごはんのりょうはどうしますか？","staff"],
       ["A smaller amount, please.","Sukuname de onegaishimasu.","すくなめでおねがいします。","you"],
       ["Amount: sukuname = small · futsuu = regular · oomori = large","","","hint"],
+      ["Regular size, please.","Futsuu saizu de onegaishimasu.","ふつうサイズでおねがいします。","you"],
+      ["Large size, please.","Oomori de onegaishimasu.","おおもりでおねがいします。","you"],
+      ["Small size, please.","Sukuname de onegaishimasu.","すくなめでおねがいします。","you"],
+      ["Just a little rice with my meal, please.","Gohan wa sukuname de onegaishimasu.","ごはんはすくなめでおねがいします。","you"],
+      ["Can I get extra meat?","Oniku wo tsuika dekimasu ka?","おにくをついかできますか？","you"],
+      ["I'd like extra egg, please.","Tamago wo tsuika de onegaishimasu.","たまごをついかでおねがいします。","you"],
+      ["Note: tsuika = extra / add-on · ~nuki = without ~","","","hint"],
+      ["Counting pieces (~ko): 1 ikko · 2 niko · 3 sanko · 4 yonko · 5 goko · 6 rokko · 7 nanako · 8 hakko · 9 kyuuko · 10 jukko","","","hint"],
+      ["Three pieces, please.","San-ko onegaishimasu.","さんこおねがいします。","you"],
+      ["Can I get one more?","Mou hitotsu onegaishimasu.","もうひとつおねがいします。","you"],
       ["How spicy?","Karasa wa dou shimasu ka?","からさはどうしますか？","staff"],
       ["Normal. / Mild, please.","Futsuu de onegaishimasu. / Sukuname de onegaishimasu.","ふつうでおねがいします。／すくなめでおねがいします。","you"],
       ["Is spicy food okay?","Karai mono wa daijoubu desu ka?","からいものはだいじょうぶですか？","staff"],
@@ -14011,8 +14021,14 @@ const TRAVELPH=[
       ["No, that's all.","Iie, ijou desu.","いいえ、いじょうです。","you"],
       ["Listen for: hoka ni = anything else · ijou desu = that's all","","","hint"]
     ]},
-    {title:"ONION ALLERGY — say it clearly", tip:"This is a real allergy, so always use the word 'arerugii' — never a vague 'chotto…', which sounds like just a preference.", items:[
+    {title:"Allergies — onion, mushroom & foods I can't eat", tip:"For a real allergy always use the word 'arerugii' — never a vague 'chotto…', which sounds like just a preference. 'taberaremasen' = (I) can't eat it.", items:[
       ["I have an onion allergy.","Sumimasen. Tamanegi no arerugii ga arimasu.","すみません。たまねぎのアレルギーがあります。","you"],
+      ["I have a mushroom allergy.","Kinoko no arerugii ga arimasu.","きのこのアレルギーがあります。","you"],
+      ["I can't eat mushrooms — I'm allergic.","Kinoko wa arerugii de taberaremasen.","きのこはアレルギーでたべられません。","you"],
+      ["Does this contain mushroom?","Kore ni kinoko wa haitte imasu ka?","これにきのこははいっていますか？","you"],
+      ["I can't eat bell peppers.","Piiman wa taberaremasen.","ピーマンはたべられません。","you"],
+      ["Can you make it without bell pepper?","Piiman nuki ni dekimasu ka?","ピーマンぬきにできますか？","you"],
+      ["Words: kinoko = mushroom · piiman = green bell pepper · papurika = red/yellow bell pepper · ~nuki = without ~","","","hint"],
       ["I can't eat onions — I'm allergic.","Tamanegi wa arerugii de taberaremasen.","たまねぎはアレルギーでたべられません。","you"],
       ["Does this contain onion?","Kore ni tamanegi wa haitte imasu ka?","これにたまねぎははいっていますか？","you"],
       ["Listen for: haitte imasu = is contained / is inside","","","hint"],
@@ -14046,7 +14062,9 @@ const TRAVELPH=[
       ["Yes, please.","Hai, onegaishimasu.","はい、おねがいします。","you"],
       ["Do you need a spoon?","Supuun wa irimasu ka?","スプーンはいりますか？","staff"],
       ["Do you have a point card?","Pointo kaado wa arimasu ka?","ポイントカードはありますか？","staff"],
-      ["No, I don't.","Iie, arimasen.","いいえ、ありません。","you"]
+      ["No, I don't.","Iie, arimasen.","いいえ、ありません。","you"],
+      ["Will you be paying together?","Oshiharai wa go-issho desu ka?","おしはらいはごいっしょですか？","staff"],
+      ["Together, please. / Separately, please.","Issho de onegaishimasu. / Betsubetsu de onegaishimasu.","いっしょでおねがいします。／べつべつでおねがいします。","you"]
     ]},
     {title:"Clothing / boutique", tip:"'Just looking' is polite and normal. Then ask for size / color / to try it on.", items:[
       ["Are you looking for something?","Nanika osagashi desu ka?","なにかおさがしですか？","staff"],
@@ -14099,7 +14117,10 @@ const TRAVELPH=[
       ["How did you study?","Douyatte benkyou shimashita ka?","どうやってべんきょうしましたか？","ask"],
       ["I made a phone app to study by myself.","Jibun de benkyou suru tame ni, sumaho no apuri o tsukurimashita.","じぶんでべんきょうするために、スマホのアプリをつくりました。","you"],
       ["Can I download it?","Daunroodo dekimasu ka?","ダウンロードできますか？","ask"],
-      ["No, it's just for personal use.","Iie, jibun de tsukau dake desu.","いいえ、じぶんでつかうだけです。","you"]
+      ["No, it's just for personal use.","Iie, jibun de tsukau dake desu.","いいえ、じぶんでつかうだけです。","you"],
+      ["What do you do for work?","Oshigoto wa nani wo shite imasu ka?","おしごとはなにをしていますか？","ask"],
+      ["I was a dental hygienist, but I recently retired.","Mae wa shika eiseishi deshita ga, saikin taishoku shimashita.","まえはしかえいせいしでしたが、さいきんたいしょくしました。","you"],
+      ["We'll be home in about two hours.","Ato ni-jikan gurai de ie ni tsukimasu.","あとにじかんぐらいでいえにつきます。","you"]
     ]},
     {title:"Weather, views & gardens", tip:"End with 'ne' to invite a friendly agreement.", items:[
       ["Nice weather today, isn't it.","Kyou wa ii tenki desu ne.","きょうはいいてんきですね。"],
@@ -14107,6 +14128,22 @@ const TRAVELPH=[
       ["The view is beautiful, isn't it.","Nagame ga kirei desu ne.","ながめがきれいですね。"],
       ["This garden is very beautiful.","Kono niwa, totemo kirei desu ne.","このにわ、とてもきれいですね。"],
       ["It's prettier than I expected.","Omotta yori kirei desu.","おもったよりきれいです。"]
+    ]},
+    {title:"Greetings, gifts & seasons", tip:"Polite lines for seeing people, giving gifts and the holidays. 'o' before a word (otanjoubi, oshigoto) makes it politer.", items:[
+      ["It's good to see you again.","Mata oai dekite ureshii desu.","またおあいできてうれしいです。"],
+      ["Long time no see.","Ohisashiburi desu.","おひさしぶりです。"],
+      ["See you again next year.","Rainen mata aimashou.","らいねんまたあいましょう。"],
+      ["Thank you for everything.","Osewa ni narimashita.","おせわになりました。"],
+      ["Here's a gift from my home country — please take it.","Kore, kuni kara no omiyage desu. Douzo.","これ、くにからのおみやげです。どうぞ。"],
+      ["Words: omiyage = souvenir/gift · douzo = here you are / go ahead","","","hint"],
+      ["Merry Christmas.","Merii Kurisumasu.","メリークリスマス。"],
+      ["Have a good New Year. (said before Jan 1)","Yoi otoshi wo.","よいおとしを。"],
+      ["Happy New Year! (said from Jan 1)","Akemashite omedetou gozaimasu.","あけましておめでとうございます。"],
+      ["New Year: yoi otoshi wo = before · akemashite omedetou = on/after Jan 1","","","hint"],
+      ["Happy birthday.","Otanjoubi omedetou gozaimasu.","おたんじょうびおめでとうございます。"],
+      ["Congratulations.","Omedetou gozaimasu.","おめでとうございます。"],
+      ["Take care. / Get home safe.","Ki wo tsukete.","きをつけて。"],
+      ["Thank you so much for today.","Kyou wa arigatou gozaimashita.","きょうはありがとうございました。"]
     ]},
     {title:"Directions, help & trouble", tip:"'Sumimasen, ___ wa doko desu ka?' unlocks the whole city. Last lines are for emergencies.", items:[
       ["Excuse me, where is ___?","Sumimasen, ___ wa doko desu ka?","すみません、___はどこですか？","you"],
@@ -14140,6 +14177,68 @@ const TRAVELPH=[
       ["How long will the bleach and colour take?","Buriichi to karaa wa dono kurai kakarimasu ka?","ブリーチとカラーはどのくらいかかりますか？","you"],
       ["How much is it?","Ikura desu ka?","いくらですか？","you"],
       ["Can I pay by card?","Kaado de haraemasu ka?","カードではらえますか？","you"]
+    ]},
+    {title:"With my husband — cute everyday back-and-forth", tip:"Casual, affectionate lines for the two of you. Green = me · blue = him. These are plain/casual forms (what you use with family), not the polite ~masu.", items:[
+      ["I'm off! (leaving the house)","Itte kimasu!","いってきます！","me"],
+      ["See you soon — take care!","Itterasshai. Ki wo tsukete ne.","いってらっしゃい。きをつけてね。","him"],
+      ["Pair: itte kimasu (I'm off) ↔ itterasshai (see you soon)","","","hint"],
+      ["I'm home!","Tadaima!","ただいま！","me"],
+      ["Welcome home!","Okaeri!","おかえり！","him"],
+      ["How was work?","Shigoto dou datta?","しごとどうだった？","him"],
+      ["Work was busy.","Shigoto, isogashikatta.","しごと、いそがしかった。","me"],
+      ["Work was stressful.","Shigoto, sutoresu datta.","しごと、ストレスだった。","me"],
+      ["Work was good!","Shigoto, yokatta yo!","しごと、よかったよ！","me"],
+      ["Thanks for your hard work today. (said to each other)","Kyou mo otsukaresama.","きょうもおつかれさま。","him"],
+      ["Want to get boba?","Tapioka nomi ni ikanai?","タピオカのみにいかない？","me"],
+      ["Sounds good — let's go!","Ii ne! Ikou!","いいね！いこう！","him"],
+      ["Word: tapioka = boba / bubble tea · ~ni ikanai? = want to go (do) ~?","","","hint"],
+      ["I missed you.","Aitakatta.","あいたかった。","me"],
+      ["I missed you too.","Boku mo aitakatta.","ぼくもあいたかった。","him"],
+      ["I appreciate you. (thank you, always)","Itsumo arigatou ne.","いつもありがとうね。","me"],
+      ["I'm grateful for you.","Kansha shiteru yo.","かんしゃしてるよ。","me"],
+      ["I treasure you.","Taisetsu ni shiteru yo.","たいせつにしてるよ。","me"],
+      ["You're so important to me.","Sugoku daiji na hito da yo.","すごくだいじなひとだよ。","me"],
+      ["You're my favorite. (I like you the most)","Ichiban suki da yo.","いちばんすきだよ。","me"],
+      ["I like your hugs.","Hagu ga suki.","ハグがすき。","me"],
+      ["Then here's a hug! (let's hug / squeeze)","Jaa, gyuu shiyou!","じゃあ、ぎゅうしよう！","him"],
+      ["Words: taisetsu = precious/dear · ichiban = number one/favorite · hagu = hug · gyuu = a squeezy hug","","","hint"],
+      ["I love you (so much).","Daisuki da yo.","だいすきだよ。","me"],
+      ["I love you too.","Boku mo daisuki.","ぼくもだいすき。","him"],
+      ["You're so cute.","Kawaii ne.","かわいいね。","me"],
+      ["Let's eat together.","Issho ni tabeyou.","いっしょにたべよう。","him"],
+      ["Text me when you get there, okay?","Tsuitara renraku shite ne.","ついたられんらくしてね。","me"],
+      ["I'll be right back.","Sugu modoru ne.","すぐもどるね。","him"],
+      ["Did you sleep well?","Yoku nemureta?","よくねむれた？","him"],
+      ["Good night — sweet dreams.","Oyasumi, ii yume mite ne.","おやすみ、いいゆめみてね。","me"],
+      ["Note: da yo / ~ne / ~yo soften casual lines and make them warm · boku = I (often used by men)","","","hint"]
+    ]},
+    {title:"Flirting & sweet nothings", tip:"Playful, flirty lines for the two of you. 'kimi' = a soft, affectionate 'you' (much warmer than 'anata'). Green = me · blue = him.", items:[
+      ["You're so handsome.","Kakkoii ne.","かっこいいね。","me"],
+      ["You're cuter, though.","Kimi no hou ga kawaii yo.","きみのほうがかわいいよ。","him"],
+      ["I can't stop thinking about you.","Kimi no koto bakkari kangaechau.","きみのことばっかりかんがえちゃう。","me"],
+      ["My heart's pounding.","Doki doki suru.","どきどきする。","me"],
+      ["Mine too.","Boku mo doki doki shiteru.","ぼくもどきどきしてる。","him"],
+      ["Word: doki doki = heart-pounding / butterflies · kimi = (sweet) you","","","hint"],
+      ["Come here.","Kocchi oide.","こっちおいで。","him"],
+      ["Hold my hand.","Te, tsunagou.","て、つなごう。","me"],
+      ["Can I snuggle up to you?","Kuttsuite ii?","くっついていい？","me"],
+      ["Give me a kiss.","Chuu shite.","ちゅうして。","me"],
+      ["Can I kiss you?","Kisu shite mo ii?","キスしてもいい？","him"],
+      ["One more hug?","Mou ikkai gyuu shite?","もういっかいぎゅうして？","me"],
+      ["You smell nice.","Ii nioi.","いいにおい。","me"],
+      ["You're so warm.","Attakai ne.","あったかいね。","me"],
+      ["I love your smile.","Kimi no egao ga daisuki.","きみのえがおがだいすき。","me"],
+      ["When I'm with you, I'm happy.","Issho ni iru to shiawase.","いっしょにいるとしあわせ。","me"],
+      ["I'm falling for you all over again.","Mata horechau.","またほれちゃう。","me"],
+      ["Word: horeru = to fall for someone · ~chau = (can't help) ending up ~","","","hint"],
+      ["Stay by my side.","Soba ni ite.","そばにいて。","me"],
+      ["Don't go yet — stay a little longer.","Mada ikanaide, mou chotto issho ni ite.","まだいかないで、もうちょっといっしょにいて。","me"],
+      ["You're my everything.","Kimi ga subete da yo.","きみがすべてだよ。","me"],
+      ["You're the only one I see.","Kimi shika mienai.","きみしかみえない。","me"],
+      ["I want to be with you forever.","Zutto issho ni itai.","ずっといっしょにいたい。","me"],
+      ["Me too — forever.","Boku mo. Zutto issho da yo.","ぼくも。ずっといっしょだよ。","him"],
+      ["You're the best husband in the world.","Sekai ichi no danna-san.","せかいいちのだんなさん。","me"],
+      ["I'm so glad I have you.","Kimi ga ite kurete, honto ni ureshii.","きみがいてくれて、ほんとにうれしい。","me"]
     ]}
   ]
 
@@ -14171,9 +14270,9 @@ const TRAVELPH=[
           h.innerHTML='<div class="trip-en">'+hi(it[0],q)+'</div>';
           wrap.appendChild(h); return;
         }
-        const row=document.createElement('div'); row.className='trip-ph'+(role==='you'?' reply':'');
-        const lbl = role==='you'?'You': role==='staff'?'Staff': role==='ask'?'They':'';
-        const badge = lbl ? '<span class="who '+(role==='you'?'you':'staff')+'">'+lbl+'</span>' : '';
+        const row=document.createElement('div'); row.className='trip-ph'+((role==='you'||role==='me')?' reply':'');
+        const lbl = role==='you'?'You': role==='me'?'Me': role==='staff'?'Staff': role==='ask'?'They': role==='him'?'Him':'';
+        const badge = lbl ? '<span class="who '+((role==='you'||role==='me')?'you':'staff')+'">'+lbl+'</span>' : '';
         // split romaji into clickable words (tap a word to hear it; tap the line to hear the whole phrase)
         const words=it[1].split(/(\s+)/).map(tok=> /^\s+$/.test(tok)||!tok ? tok
           : '<span class="trip-w" data-w="'+esc(tok)+'">'+hi(tok,q)+'</span>').join('');
