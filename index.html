@@ -8271,7 +8271,11 @@ function playSpeech(text,rate,pitch){
   _speakStartedAt=Date.now();
   u.onend=()=>{ _speakStartedAt=0; };
   u.onerror=()=>{ _speakStartedAt=0; try{ s.resume(); }catch(e){} };
-  try{ s.speak(u); s.resume(); }catch(e){}
+  const _go=()=>{ try{ s.speak(u); s.resume(); }catch(e){} };
+  // iOS / WebKit (and some phones after an OS update) truncate or drop an utterance when
+  // speak() runs in the same tick as the cancel() above. A short gap on touch devices lets
+  // the engine reset first, which fixes words getting cut off — harmless on desktop.
+  if((navigator.maxTouchPoints||0)>0){ setTimeout(_go, 90); } else { _go(); }
   startSpeechWatch();
 }
 function speak(word){
