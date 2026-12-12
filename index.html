@@ -511,6 +511,10 @@ body.dark #workbook{--wb-warn:#e0b877}
     Dark mode
     <span class="switch"><input type="checkbox" id="darkToggle"><span class="slider"></span></span>
   </label>
+  <label id="recVoiceWrap" title="Use built-in recordings for Japanese audio. Works offline and even when the iPhone's web speech is broken. Turn off to use the device voice (Kyoko)." style="margin-left:18px;margin-top:8px;font-weight:400;font-size:.9rem;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:8px">
+    Recorded voice (offline)
+    <span class="switch"><input type="checkbox" id="recVoiceToggle"><span class="slider"></span></span>
+  </label>
 </div>
 
 <main>
@@ -8260,8 +8264,54 @@ function startSpeechWatch(){
     }catch(e){}
   },3000);
 }
+// ---------- RECORDED VOICE ----------
+// Built-in recordings of every word and sentence (audio/clips-v1.bin + index). Used instead of the
+// browser speech engine when "Recorded voice" is on (default), so audio works offline and on iOS
+// versions where web speech is broken. Turn the setting off to go back to the device voice (Kyoko).
+let _recIdx=null,_recBuf=null,_recLoading=null,_recAudio=null,_recUrl=null,_recPlayId=0,_lastTokens=null;
+function recEnabled(){ try{ return localStorage.getItem('jp_rec_voice')!=='off'; }catch(e){ return true; } }
+function loadRec(){
+  if(_recIdx||_recLoading) return _recLoading;
+  _recLoading=Promise.all([
+    fetch('audio/index-v1.json').then(r=>{ if(!r.ok) throw new Error(r.status); return r.json(); }),
+    fetch('audio/clips-v1.bin').then(r=>{ if(!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+  ]).then(([i,b])=>{ _recIdx=i; _recBuf=b; }).catch(()=>{ _recLoading=null; });
+  return _recLoading;
+}
+function recClip(t){ const e=_recIdx&&_recIdx[t]; return e?new Blob([new Uint8Array(_recBuf,e[0],e[1])],{type:'audio/mpeg'}):null; }
+function playRecorded(text,rate){
+  if(!recEnabled()) return false;
+  const toks=_lastTokens; _lastTokens=null;
+  if(!_recIdx){ loadRec(); return false; }
+  let clips=[]; const c=recClip(text);
+  if(c) clips=[c];
+  else if(toks&&toks.length){ clips=toks.filter(Boolean).map(recClip); if(!clips.length||clips.some(x=>!x)) return false; }
+  else return false;
+  try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(e){}
+  try{ if(window.speechSynthesis&&(speechSynthesis.speaking||speechSynthesis.pending)) speechSynthesis.cancel(); }catch(e){}
+  if(!_recAudio){ _recAudio=new Audio(); _recAudio.preload='auto'; }
+  const a=_recAudio; try{ a.pause(); }catch(e){}
+  let pr=(rate&&rate>=0.7)?rate:1; if(!rate) pr=speakRate||1; pr=Math.max(0.6,Math.min(1.4,pr));
+  const id=++_recPlayId; let i=0;
+  const next=()=>{
+    if(id!==_recPlayId||i>=clips.length) return;
+    if(_recUrl){ try{ URL.revokeObjectURL(_recUrl); }catch(e){} }
+    _recUrl=URL.createObjectURL(clips[i++]); a.src=_recUrl;
+    try{ a.preservesPitch=true; a.defaultPlaybackRate=pr; a.playbackRate=pr; }catch(e){}
+    const p=a.play(); if(p&&p.catch) p.catch(err=>{ if(id===_recPlayId) speechNotice('Audio could not play ('+((err&&err.name)||err)+'). Tap again.'); });
+  };
+  a.onended=next; next();
+  return true;
+}
+(function(){
+  const cb=document.getElementById('recVoiceToggle');
+  if(cb){ cb.checked=recEnabled();
+    cb.onchange=()=>{ try{ localStorage.setItem('jp_rec_voice',cb.checked?'on':'off'); }catch(e){} if(cb.checked) loadRec(); }; }
+  if(recEnabled()) loadRec();
+})();
 function playSpeech(text,rate,pitch){
-  // Use the device's own Japanese voice — standard Kyoko on iPhone whenever it is installed.
+  if(playRecorded(text,rate)) return;   // built-in recordings first (offline, works on every iOS)
+  // Otherwise use the device's own Japanese voice — standard Kyoko on iPhone whenever it is installed.
   const s=window.speechSynthesis;
   if(!s||typeof SpeechSynthesisUtterance==='undefined'){ speechNotice('This browser has no speech engine.'); return; }
   if(!chosenVoice||!jaVoices.length) refreshVoices();
@@ -10426,11 +10476,13 @@ function romajiToKana(r){
   return out;
 }
 function speakSentence(romaji, rate, pitch){
-  const kana=romaji.split(/\s+/).map(t=>{
+  const parts=romaji.split(/\s+/).map(t=>{
     const key=t.toLowerCase().replace(/[^a-zāâīîūûēêōô]/g,'');
     if(!key) return '';
     return KANA[key]||romajiToKana(key);
-  }).join('');
+  });
+  const kana=parts.join('');
+  _lastTokens=parts.filter(Boolean).map(sayable);
   playSpeech(sayable(kana), rate, pitch);
 }
 // Clear, natural delivery for full-sentence LISTENING (lower pitch + a touch slower) so it's
@@ -14710,7 +14762,7 @@ const TRAVELPH=[
 })();
 </script>
 <script>
-if('serviceWorker' in navigator && location.protocol==='https:'){
+if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')){
   window.addEventListener('load',()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); });
 }
 </script>
